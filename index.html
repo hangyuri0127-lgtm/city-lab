@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>불 없는 오늘의 한 상 | 어르신 여름 안부 서비스</title>
+<style>
+  :root{
+    --bg:#eef1f5; --card:#fff; --ink:#17202e; --sub:#5d6879; --line:#e3e8ef;
+    --brand:#0f6b5c; --brand-soft:#e6f3f0; --blue:#2563c9;
+    --green:#17784c; --orange:#ab5300; --red:#c22f2f;
+    --level:var(--green); --level-soft:#e7f5ee;
+    --shadow:0 1px 2px rgba(23,32,46,.05),0 8px 24px -12px rgba(23,32,46,.16);
+  }
+  body[data-level="1"]{--level:var(--orange);--level-soft:#fdf1e4}
+  body[data-level="2"]{--level:var(--red);--level-soft:#fcebea}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;line-height:1.45;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;transition:background .15s,border-color .15s,box-shadow .15s}
+  button:hover{border-color:#b9c3d1}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  h1,h2,h3,p{margin:0}
+  svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.25em}
+
+  .tabs{display:none}
+  .layout{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:20px;padding:20px;max-width:1680px;margin:0 auto;height:100vh;height:100dvh}
+
+  /* ── 시민 앱 (스마트폰) ── */
+  .stage{display:flex;justify-content:center;align-items:center;min-height:0}
+  .phone{width:100%;max-width:400px;height:100%;max-height:850px;background:#11161f;border-radius:50px;padding:10px;box-shadow:0 0 0 2px #3a4250,0 30px 60px -24px rgba(17,22,31,.55);display:flex}
+  .screen{flex:1;min-width:0;display:flex;flex-direction:column;background:#f6f8fa;border-radius:41px;overflow:hidden}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:8px 24px 2px;font-size:13px;font-weight:700}
+  .island{width:96px;height:24px;border-radius:20px;background:#11161f}
+  .appbar{display:flex;align-items:center;gap:10px;padding:8px 18px}
+  .logo{width:34px;height:34px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:19px;flex:none}
+  .appbar h1{font-size:17px;letter-spacing:-.02em}
+  .appbar p{font-size:12.5px;color:var(--sub)}
+  .appbar .demo{margin-left:auto;flex:none;text-align:center;font-size:10.5px;line-height:1.3;color:#6b4e00;background:#fff3c4;border:1px solid #ecd477;border-radius:9px;padding:3px 7px}
+  .demo b{display:block;font-size:12px}
+  .scroll{flex:1;min-height:0;overflow-y:auto;padding:0 14px 10px;scrollbar-width:thin}
+  .state{background:var(--level);color:#fff;border-radius:22px;padding:12px 18px;box-shadow:0 12px 24px -14px var(--level)}
+  .state-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;opacity:.95}
+  .state-top b{background:#fff;color:var(--level);border-radius:20px;padding:3px 11px;font-size:13.5px}
+  .state strong{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.3}
+  .state p{font-size:15px}
+  .section{display:flex;justify-content:space-between;align-items:baseline;margin:10px 4px 6px}
+  .section h2{font-size:15px}
+  .section span{font-size:12px;color:var(--sub)}
+  .action{display:grid;grid-template-columns:42px minmax(0,1fr);gap:11px;background:#fff;border-radius:18px;padding:10px 12px;margin-bottom:7px;box-shadow:var(--shadow)}
+  .tile{width:42px;height:42px;border-radius:13px;background:var(--brand-soft);display:grid;place-items:center;font-size:23px;color:var(--brand)}
+  .action b{display:block;font-size:17px;letter-spacing:-.02em}
+  .action .tip{font-size:13px;color:var(--sub);display:block}
+  .cups{display:flex;gap:4px;margin:6px 0 2px}
+  .cup{flex:1;height:9px;border-radius:9px;background:#dde6f3}
+  .cup.full{background:var(--blue)}
+  .action small{font-size:12px;color:var(--sub)}
+  .links{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}
+  details summary{cursor:pointer;color:var(--blue);font-weight:700}
+  details[open]{flex-basis:100%}
+  details ol{margin:4px 0 0;padding-left:20px;font-size:14px}
+  #next{border:0;background:none;padding:2px 0;font-weight:700;color:var(--sub);text-decoration:underline}
+  .dock{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 4px;background:#fff;border-top:1px solid var(--line)}
+  .dock button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;font-size:15px;font-weight:700;border-radius:14px}
+  #drink{background:var(--blue);border-color:var(--blue);color:#fff}
+  #help{background:var(--red);border-color:var(--red);color:#fff}
+  .homebar{background:#fff;padding:4px 0 8px}
+  .homebar::after{content:"";display:block;width:120px;height:5px;border-radius:5px;background:#11161f;margin:0 auto}
+
+  /* ── AI 분석판 ── */
+  .board{min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:0 2px;font-size:14px}
+  .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .topbar h2{font-size:21px;letter-spacing:-.03em}
+  .topbar p{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .segment{display:flex;gap:3px;background:#dfe4ec;border-radius:14px;padding:3px}
+  .segment button{border:0;background:none;border-radius:11px;padding:7px 14px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px}
+  .segment button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+  .segment button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;align-items:start}
+  .col{display:grid;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  h3{font-size:14px;letter-spacing:-.01em}
+  .tag{font-size:11.5px;color:var(--sub);background:#f1f4f8;border-radius:20px;padding:2px 9px;white-space:nowrap}
+  .score{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}
+  .gauge{position:relative;width:104px;height:104px}
+  .gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .gauge circle{fill:none;stroke-width:10}
+  #arc{stroke:var(--level);stroke-linecap:round;transition:stroke-dasharray .35s,stroke .35s}
+  .gauge div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+  .gauge strong{font-size:34px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .gauge span{font-size:11px;color:var(--sub);margin-top:3px}
+  .badge{display:inline-block;background:var(--level-soft);color:var(--level);font-weight:800;border-radius:8px;padding:3px 10px;margin-bottom:6px}
+  #why{font-size:13.5px}
+  .factor{margin-top:8px}
+  .factor div{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .factor em{font-style:normal;color:var(--sub);font-size:11.5px;margin-left:4px}
+  .factor b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar{height:7px;border-radius:7px;background:#edf0f5;margin-top:4px;overflow:hidden}
+  .bar span{display:block;height:100%;border-radius:7px;transition:width .35s,background .35s}
+  .rule{font-size:11.5px;color:var(--sub);margin-top:10px}
+  .slider{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;gap:10px;align-items:center;min-height:30px;font-size:13px}
+  .slider span{color:var(--sub)}
+  .slider b{text-align:right;white-space:nowrap}
+  input[type=range]{width:100%;accent-color:var(--brand);margin:0}
+  .map{width:100%;height:auto;display:block;border-radius:12px}
+  .map text{font-size:12px;font-weight:700;fill:var(--ink)}
+  .map .pin{fill:#fff;stroke:#cfd8e3;stroke-width:1.5}
+  .map .emoji{font-size:18px}
+  #zone{fill:var(--level);opacity:.22;transition:fill .35s}
+  .map #home{stroke:var(--level);stroke-width:3}
+  #route{display:none;stroke:var(--level);stroke-width:4;stroke-dasharray:8 6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  #ring{display:none;fill:none;stroke:var(--level);stroke-width:3}
+  body[data-level="1"] #route,body[data-level="2"] #route,body[data-level="1"] #ring,body[data-level="2"] #ring{display:inline}
+  #mapState{background:var(--level-soft);color:var(--level);font-weight:700}
+  #guard{background:var(--level-soft);border-color:transparent}
+  #guard h3{color:var(--level)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .chips button{border-radius:30px;padding:3px 11px;font-size:12.5px}
+  .chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  #reset{font-size:12.5px;padding:4px 10px}
+  .note{font-size:11.5px;color:var(--sub);padding:0 4px}
+
+  dialog{border:0;border-radius:24px;padding:26px;max-width:440px;font-size:19px;color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.45)}
+  dialog::backdrop{background:rgba(17,22,31,.6)}
+  dialog h2{font-size:23px;margin-bottom:10px;letter-spacing:-.02em}
+  dialog p{margin-bottom:10px}
+  dialog .row{display:flex;gap:8px;flex-wrap:wrap}
+  dialog button{font-size:17px;font-weight:700;min-height:50px;flex:1 1 150px}
+  #call{background:var(--red);border-color:var(--red);color:#fff}
+
+  /* 높이가 넉넉한 화면: 글씨와 여백을 키움 */
+  @media(min-width:861px) and (min-height:880px){
+    .statusbar{padding-top:12px}
+    .state{padding:18px 20px} .state strong{font-size:36px} .state p{font-size:17px}
+    .section{margin-top:16px} .action{padding:14px;margin-bottom:10px} .action b{font-size:19px} .action .tip{font-size:14px}
+    .dock button{min-height:54px;font-size:16px}
+    .card{padding:18px 20px} .factor{margin-top:12px} .slider{min-height:36px}
+  }
+
+  /* 발표장 큰 화면: 뒤에서도 읽히도록 전체 확대 */
+  @media(min-width:1700px) and (min-height:900px){
+    .layout{zoom:1.18;height:calc(100vh / 1.18);height:calc(100dvh / 1.18)}
+  }
+
+  /* ── 좁은 화면: 탭 전환 ── */
+  @media(max-width:860px){
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#dfe4ec;margin:8px;padding:3px;border-radius:14px;position:sticky;top:8px;z-index:2;height:46px}
+    .tabs button{border:0;background:none;border-radius:11px;font-weight:800;color:var(--sub)}
+    .tabs button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+    .layout{display:block;height:auto;padding:0 8px 12px}
+    .phone{max-width:480px;height:calc(100dvh - 74px);max-height:none;padding:0;border-radius:24px;box-shadow:var(--shadow)}
+    .screen{border-radius:24px}
+    .statusbar,.homebar{display:none}
+    .appbar{padding-top:12px}
+    .board{overflow:visible}
+    .cols{grid-template-columns:minmax(0,1fr)}
+    body:not(.analysis) .board,body.analysis .stage{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></symbol>
+  <symbol id="i-meal" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0zM8 8V5M12 8V4M16 8V5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.500 20h19zM12 10v4M12 17v.500"/></symbol>
+  <symbol id="i-rest" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+</svg>
+
+<nav class="tabs" aria-label="화면 바꾸기">
+  <button id="tabPhone" aria-pressed="true">시민 앱</button>
+  <button id="tabBoard" aria-pressed="false">AI 분석판</button>
+</nav>
+
+<main class="layout">
+  <section class="stage" aria-label="시민 앱 화면">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar" aria-hidden="true"><span>14:00</span><span class="island"></span><span>82%</span></div>
+        <div class="appbar">
+          <div class="logo" aria-hidden="true"><svg class="i"><use href="#i-meal"/></svg></div>
+          <div>
+            <h1>불 없는 오늘의 한 상</h1>
+            <p>김영자 어르신, 오늘도 반가워요</p>
+          </div>
+          <p class="demo"><b>시연용</b>실제 연락 안 됨</p>
+        </div>
+        <div class="scroll">
+          <div class="state" role="status" aria-live="polite">
+            <div class="state-top"><span id="small"></span><b id="points"></b></div>
+            <strong id="word"></strong>
+            <p id="message"></p>
+          </div>
+
+          <div class="section"><h2>지금 할 일 3가지</h2><span>불 없이, 간단하게</span></div>
+          <div class="action">
+            <div class="tile" aria-hidden="true"><svg class="i"><use href="#i-drop"/></svg></div>
+            <div>
+              <b id="drinkTitle"></b>
+              <span class="tip" id="drinkTip"></span>
+              <div class="cups" id="cups" aria-hidden="true"></div>
+              <small id="cupText"></small>
+            </div>
+          </div>
+          <div class="action">
+            <div class="tile" aria-hidden="true" id="dishIcon"></div>
+            <div>
+              <b id="dishTitle"></b>
+              <span class="tip" id="dishTip"></span>
+              <div class="links">
+                <details id="recipe"><summary>만드는 법 보기</summary><ol id="steps"></ol></details>
+                <button id="next">다른 메뉴</button>
+              </div>
+            </div>
+          </div>
+          <div class="action">
+            <div class="tile" aria-hidden="true"><svg class="i"><use href="#i-rest"/></svg></div>
+            <div><b id="restTitle"></b><span class="tip" id="restTip"></span></div>
+          </div>
+        </div>
+        <div class="dock">
+          <button id="drink"><svg class="i"><use href="#i-drop"/></svg>물 마셨어요</button>
+          <button id="ate"><svg class="i"><use href="#i-meal"/></svg>식사했어요</button>
+          <button id="speak"><svg class="i"><use href="#i-sound"/></svg><span id="speakText">읽어 주세요</span></button>
+          <button id="help"><svg class="i"><use href="#i-alert"/></svg>어지러워요</button>
+        </div>
+        <div class="homebar" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" aria-label="AI 도시 분석 상황판">
+    <header class="topbar">
+      <div>
+        <h2>AI 도시 분석 상황판</h2>
+        <p><span class="dot"></span>여름 안부 돌봄 · 햇살동(가상) · 시연용 예시 데이터</p>
+      </div>
+      <div class="segment" role="group" aria-label="대표 상황">
+        <button data-scene="0" style="--c:var(--green)"><i></i>평상시</button>
+        <button data-scene="1" style="--c:var(--orange)"><i></i>주의</button>
+        <button data-scene="2" style="--c:var(--red)"><i></i>긴급</button>
+      </div>
+    </header>
+
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div class="card-head"><h3>도움 필요 점수</h3><span class="tag">높을수록 급함</span></div>
+          <div class="score">
+            <div class="gauge">
+              <svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="46" stroke="#edf0f5"/><circle id="arc" cx="52" cy="52" r="46" pathLength="100"/></svg>
+              <div aria-live="polite"><strong id="total"></strong><span>/ 100점</span></div>
+            </div>
+            <div><span class="badge" id="levelName"></span><p id="why"></p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>전공 점수표</h3><span class="tag">간호 · 조리 · 바리스타</span></div>
+          <div id="factors"></div>
+          <p class="rule">0~34 안심 · 35~69 주의 · 70 이상 위험 · 어지러우면 무조건 위험</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>현장 상황 조절</h3><span class="tag">밀어서 시험하기</span></div>
+          <label class="slider"><span>기온</span><input type="range" id="temp" min="24" max="38"><b id="tempOut"></b></label>
+          <label class="slider"><span>마신 물</span><input type="range" id="water" min="0" max="8"><b id="waterOut"></b></label>
+          <label class="slider"><span>식사 후</span><input type="range" id="since" min="0" max="12"><b id="sinceOut"></b></label>
+          <label class="slider"><span>몸 신호</span><input type="range" id="body" min="0" max="3"><b id="bodyOut"></b></label>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <div class="card-head"><h3>우리 동네 쉼터 지도 (예시)</h3><span class="tag" id="mapState"></span></div>
+          <svg class="map" viewBox="0 0 400 200" role="img" aria-label="예시 지도: 어르신 댁에서 햇살경로당 무더위쉼터까지 걸어서 4분. 근처에 주민센터 쉼터와 경로식당이 있음">
+            <rect width="400" height="200" fill="#edf1f4"/>
+            <rect x="12" y="12" width="96" height="70" rx="10" fill="#dcebd9"/>
+            <rect x="302" y="122" width="86" height="66" rx="10" fill="#dcebd9"/>
+            <path d="M0 102H400M130 0V200M290 0V200" stroke="#fff" stroke-width="18" fill="none"/>
+            <path id="route" d="M62 138V102H130V48H184"/>
+            <circle id="ring" cx="205" cy="48" r="26"/>
+            <circle id="zone" cx="62" cy="152" r="38"/>
+            <circle class="pin" id="home" cx="62" cy="152" r="19"/><text class="emoji" x="62" y="159" text-anchor="middle">🏠</text><text x="62" y="189" text-anchor="middle">어르신 댁</text>
+            <circle class="pin" cx="205" cy="48" r="19"/><text class="emoji" x="205" y="55" text-anchor="middle">❄️</text><text x="205" y="88" text-anchor="middle">햇살경로당 쉼터</text>
+            <circle class="pin" cx="345" cy="38" r="19"/><text class="emoji" x="345" y="45" text-anchor="middle">🏢</text><text x="345" y="76" text-anchor="middle">주민센터 쉼터</text>
+            <circle class="pin" cx="210" cy="146" r="19"/><text class="emoji" x="210" y="153" text-anchor="middle">🍱</text><text x="210" y="183" text-anchor="middle">경로식당</text>
+          </svg>
+        </div>
+        <div class="card" id="guard">
+          <div class="card-head"><h3>보호자에게 보이는 알림</h3><span class="tag">실제 발송 없음</span></div>
+          <p id="guardText"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>어르신 상태 (간호)</h3><button id="reset">처음 상태로</button></div>
+          <div class="chips" id="conds"></div>
+          <h3>집에 있는 재료 (조리·바리스타)</h3>
+          <div class="chips" id="foods" style="margin-bottom:0"></div>
+        </div>
+        <p class="note">중요도와 기준(물 6잔)은 팀의 가정이며, 정해 둔 규칙으로 계산합니다. 의료 진단이 아닙니다. 음식 알레르기는 따로 확인하세요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="sos" aria-labelledby="sosTitle">
+  <h2 id="sosTitle">먼저 시원한 곳에 앉거나 누우세요</h2>
+  <p id="sosDrink"></p>
+  <p><b>정신이 흐리거나, 쓰러질 것 같거나, 가슴이 아프면 바로 119에 전화하세요.</b> 이때는 억지로 마시지 마세요.</p>
+  <div class="row">
+    <button id="call">119·보호자 연락</button>
+    <button id="close">괜찮아졌어요</button>
+  </div>
+  <p id="callMsg" role="status"></p>
+</dialog>
+
+<script>
+const GOAL = 6; // 시연용 예시 목표
+const BODY = ["괜찮음","입맛 없음","기운 없음","어지러움"];
+// [기온, 물(잔), 식사 후(시간), 몸 신호]
+const SCENES = [[27,5,3,0],[32,3,6,1],[36,1,9,2]];
+const INPUTS = ["temp","water","since","body"];
+const CONDS = ["씹고 삼키기 어려움","당뇨","신장·심장병"];
+const FOODS = ["두부","오이","바나나","우유","요거트","수박","밥","김","보리차"];
+// soft: 삼키기 어려울 때도 후보, sweet: 당뇨면 제외
+const DISHES = [
+  {icon:"🥒",name:"두부 오이냉국",need:["두부","오이"],steps:["두부와 오이를 잘게 썰어요","찬물에 식초 조금, 간장 조금을 타요","두부와 오이를 넣으면 끝"]},
+  {icon:"🍚",name:"김 두부 비빔밥",need:["밥","두부","김"],steps:["데워 둔 밥이나 즉석밥을 담아요","두부를 으깨 올려요","김과 간장 조금을 넣고 비벼요"]},
+  {icon:"🥣",name:"부드러운 연두부",need:["두부"],soft:true,steps:["연두부를 그릇에 담아요","간장을 아주 조금 올려요","숟가락으로 천천히 드세요"]},
+  {icon:"🍌",name:"바나나 요거트",need:["바나나","요거트"],soft:true,sweet:true,steps:["바나나를 숟가락으로 으깨요","요거트를 부어요","섞어서 드세요"]},
+  {icon:"🥛",name:"플레인 요거트",need:["요거트"],soft:true,steps:["단맛이 없는 요거트를 골라요","그릇에 담아요","천천히 드세요"]}
+];
+const DRINKS = [
+  {name:"시원한 보리차",need:["보리차"],tip:"투명한 유리잔에 담으면 시원해 보여요."},
+  {name:"바나나 우유",need:["바나나","우유"],sweet:true,tip:"바나나를 곱게 으깨 우유에 섞어요."},
+  {name:"수박 주스",need:["수박"],sweet:true,tip:"씨를 빼고 숟가락으로 으깨요."},
+  {name:"오이 띄운 물",need:["오이"],tip:"얇게 썬 오이를 띄우면 향이 산뜻해요."},
+  {name:"시원한 물",need:[],tip:"좋아하는 컵에 조금씩 드세요."}
+];
+
+let conds, foods, pick, helped;
+const $ = id => document.getElementById(id);
+const clamp = v => Math.min(1, Math.max(0, v));
+const text = (id, v) => $(id).textContent = v;
+
+function setScene(i){
+  INPUTS.forEach((id,k)=>$(id).value = SCENES[i][k]);
+  helped = false;
+  render();
+}
+function reset(){
+  conds = new Set(); pick = 0; $("recipe").open = false;
+  foods = new Set(["두부","오이","보리차","밥","김"]);
+  setScene(1);
+}
+
+function toggles(box, items, set){
+  if(!box.children.length) items.forEach(label=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.onclick = ()=>{ const s = set(); s.has(label) ? s.delete(label) : s.add(label); pick = 0; render(); };
+    box.append(b);
+  });
+  [...box.children].forEach((b,i)=>{
+    const on = set().has(items[i]);
+    b.textContent = (on ? "✓ " : "") + items[i];
+    b.setAttribute("aria-pressed", on);
+  });
+}
+
+function render(){
+  const [temp,water,since,body] = INPUTS.map(id=>+$(id).value);
+  const limited = conds.has("신장·심장병"), soft = conds.has("씹고 삼키기 어려움"), sugar = conds.has("당뇨");
+  text("tempOut", temp + "도");
+  text("waterOut", water + "잔");
+  text("sinceOut", since + "시간");
+  text("bodyOut", BODY[body]);
+  toggles($("conds"), CONDS, ()=>conds);
+  toggles($("foods"), FOODS, ()=>foods);
+  document.querySelectorAll("[data-scene]").forEach(b=>
+    b.setAttribute("aria-pressed", SCENES[+b.dataset.scene].every((v,k)=>+$(INPUTS[k]).value===v)));
+
+  // 점수: [이름, 전공, 중요도, 위험 정도(0~1)]
+  const parts = [
+    ["수분 부족","간호·바리스타",35, clamp((GOAL-water)/GOAL)],
+    ["식사 공백","호텔조리",25, clamp((since-4)/6)],
+    ["도시 더위","기온",25, clamp((temp-26)/10)],
+    ["몸 신호","간호",15, body/3]
+  ];
+  // 신장·심장병은 물을 더 권하면 안 되므로 수분 점수를 빼고 나머지를 100점으로 환산
+  const used = limited ? parts.slice(1) : parts;
+  const max = used.reduce((a,p)=>a+p[2],0);
+  const score = Math.round(used.reduce((a,p)=>a+p[2]*p[3],0) * 100 / max);
+  const emergency = helped || body===3;
+  const level = emergency || score>=70 ? 2 : score>=35 ? 1 : 0;
+  document.body.dataset.level = level;
+
+  const reasons = [];
+  if(!limited && water<4) reasons.push("물이 부족해요");
+  if(since>=6) reasons.push("식사한 지 " + since + "시간 지났어요");
+  if(temp>=33) reasons.push("많이 더워요");
+  if(emergency) reasons.push("어지럽고 힘든 상태예요");
+  else if(body) reasons.push(BODY[body] + " 상태예요");
+  const why = reasons.length ? reasons.join(", ") + "." : "걱정되는 기록이 없어요.";
+
+  // 분석판
+  text("total", score);
+  $("arc").style.strokeDasharray = score + " 100";
+  $("arc").style.opacity = score ? 1 : 0;
+  const levelName = ["안심","주의","위험"][level];
+  text("levelName", levelName);
+  text("mapState", ["안심 · 댁에서 지내기","주의 · 쉼터 길 안내","위험 · 보호자 연락"][level]);
+  text("why", why + (emergency && score<70 ? " 점수는 낮지만 어지러움은 바로 위험으로 봅니다." : "")
+    + (limited ? " 신장·심장병이 있어 수분 점수는 뺐습니다." : ""));
+  $("factors").innerHTML = parts.map(([name,major,w,r],i)=>{
+    const off = limited && i===0;
+    const color = r>=0.7 ? "var(--red)" : r>=0.35 ? "var(--orange)" : "var(--green)";
+    return `<div class="factor"><div><span>${name} ${w}%<em>${major}</em></span><b>${off ? "병원 지시 우선" : Math.round(r*100)+"점 → "+(w*r).toFixed(1)}</b></div><div class="bar"><span style="width:${off?0:r*100}%;background:${color}"></span></div></div>`;
+  }).join("");
+  text("guardText", emergency ? "어머니가 어지럽고 힘든 상태예요. 지금 바로 전화해 주세요."
+    : level===2 ? why + " 지금 안부 전화를 해 주세요."
+    : level===1 ? why + " 시간이 날 때 살펴 주세요."
+    : "특별히 걱정되는 기록은 없어요.");
+
+  // 시민 앱: 상태
+  text("word", ["좋아요","챙기세요","급해요"][level]);
+  text("message", ["지금처럼만 하세요.","물과 식사를 챙겨 주세요.","바로 쉬고 도움을 받으세요."][level]);
+  text("small", "오늘 낮 기온 " + temp + "도");
+  text("points", levelName + " · " + score + "점");
+
+  // 마실 것
+  const fits = x => x.need.every(f=>foods.has(f)) && (!soft || x.soft) && (!sugar || !x.sweet);
+  const dishes = DISHES.filter(fits);
+  const drinks = DRINKS.filter(d => d.need.every(f=>foods.has(f)) && (!sugar || !d.sweet));
+  const drink = drinks[pick % drinks.length];
+  if(limited){
+    text("drinkTitle", "병원에서 정한 만큼만");
+    text("drinkTip", "마실 양을 병원 안내대로 지켜 주세요.");
+  } else if(soft){
+    text("drinkTitle", "안내받은 방법으로 마시기");
+    text("drinkTip", "사레가 잘 들면 걸쭉하게 하기 등 병원 안내를 따르세요.");
+  } else {
+    text("drinkTitle", level===2 ? drink.name + " 조금씩" : level===1 ? "지금 " + drink.name + " 한 잔" : "다음 잔은 " + drink.name);
+    text("drinkTip", level===2 ? "정신이 또렷할 때만 드세요." : drink.tip);
+  }
+  $("cups").style.display = limited ? "none" : "flex";
+  $("cups").innerHTML = Array.from({length:GOAL},(_,i)=>`<div class="cup${i<water?" full":""}"></div>`).join("");
+  text("cupText", "오늘 " + water + "잔 드셨어요");
+
+  // 먹을 것
+  const dish = limited ? null : dishes[pick % (dishes.length||1)];
+  text("dishIcon", limited ? "🏥" : dish ? dish.icon : "📞");
+  text("dishTitle", limited ? "병원 식단대로 드세요" : dish ? (level===2 ? "쉰 뒤에 " : level===0 ? "다음 끼니는 " : "") + dish.name : "주민센터에 문의하기");
+  text("dishTip", limited ? "보호자나 보건소와 함께 확인하세요."
+    : !dish ? "맞는 메뉴가 없어요. 도시락·경로식당 지원을 알아보세요."
+    : since===0 ? "방금 드셨어요. 잘하셨어요!" : "불 없이 만들어요 · 식사 후 " + since + "시간");
+  $("recipe").style.display = dish ? "" : "none";
+  $("next").style.display = dishes.length>1 && !limited ? "" : "none";
+  $("steps").innerHTML = dish ? dish.steps.map(s=>`<li>${s}</li>`).join("") : "";
+
+  // 몸 쉬기
+  text("restTitle", ["더운 시간 외출 피하기","시원한 곳에 계세요","바로 눕거나 앉으세요"][level]);
+  text("restTip", ["낮 2~5시에는 집에서 쉬세요.","더우면 햇살경로당 쉼터 (걸어서 4분, 예시)","보호자에게 연락하세요. 혼자 걸어 나가지 마세요."][level]);
+
+  text("sosDrink", limited || soft
+    ? "마실 것은 병원에서 안내받은 방법과 양을 지켜 주세요."
+    : "정신이 또렷하면 시원한 물을 조금씩 드세요.");
+}
+
+function stopSpeech(){ window.speechSynthesis?.cancel(); text("speakText", "읽어 주세요"); }
+$("speak").onclick = ()=>{
+  if(!window.speechSynthesis){ text("speakText", "읽기 불가"); return; }
+  if(speechSynthesis.speaking){ stopSpeech(); return; }
+  const say = ["word","message","drinkTitle","dishTitle","restTitle"].map(id=>$(id).textContent).join(". ");
+  const u = new SpeechSynthesisUtterance(say);
+  u.lang = "ko-KR"; u.rate = .85;
+  u.onend = u.onerror = ()=>text("speakText", "읽어 주세요");
+  text("speakText", "그만 읽기");
+  speechSynthesis.speak(u);
+};
+
+$("drink").onclick = ()=>{ $("water").stepUp(); render(); };
+$("ate").onclick = ()=>{ $("since").value = 0; render(); };
+$("next").onclick = ()=>{ pick++; render(); };
+document.querySelectorAll("[data-scene]").forEach(b=>b.onclick = ()=>setScene(+b.dataset.scene));
+INPUTS.forEach(id=>$(id).oninput = ()=>{ helped = false; render(); });
+$("reset").onclick = reset;
+$("help").onclick = ()=>{ stopSpeech(); helped = true; $("body").value = 3; text("callMsg", ""); render(); $("sos").showModal(); };
+$("call").onclick = ()=>text("callMsg", "시연 화면이라 실제 연락은 가지 않아요. 진짜 위급하면 전화기로 119를 누르세요.");
+const recover = ()=>{ helped = false; $("body").value = 0; render(); };
+$("close").onclick = ()=>{ $("sos").close(); recover(); };
+$("sos").addEventListener("cancel", recover);
+const tab = analysis => {
+  document.body.classList.toggle("analysis", analysis);
+  $("tabPhone").setAttribute("aria-pressed", !analysis);
+  $("tabBoard").setAttribute("aria-pressed", analysis);
+  scrollTo(0,0);
+};
+$("tabPhone").onclick = ()=>tab(false);
+$("tabBoard").onclick = ()=>tab(true);
+
+reset();
+</script>
+</body>
+</html>
